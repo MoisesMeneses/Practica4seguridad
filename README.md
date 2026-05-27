@@ -1,58 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# INF781 - Práctica 4
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Implementación de Cloudflare Turnstile en Laravel 13
 
-## About Laravel
+Autor: Eloy Moises Meneses Jancko
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# 1. Descripción del proyecto
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Este proyecto implementa un mecanismo CAPTCHA alternativo utilizando Cloudflare Turnstile en Laravel 13.
 
-## Learning Laravel
+Se eligió Turnstile porque es una alternativa moderna a reCAPTCHA, gratuita, enfocada en privacidad y fácil de integrar con validación server-side.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+El formulario protegido corresponde al registro de usuarios.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+# 2. Requisitos previos
 
-## Agentic Development
+- PHP 8.3+
+- Composer
+- Node.js
+- PostgreSQL
+- Cuenta de Cloudflare
+- Laravel 13
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+# 3. Obtención de claves de Cloudflare Turnstile
+
+1. Crear cuenta en Cloudflare.
+2. Entrar a Turnstile Dashboard.
+3. Crear un nuevo widget.
+4. Configurar:
+    - Hostname: localhost
+    - Widget Mode: Managed
+5. Obtener:
+    - Site Key
+    - Secret Key
+
+Documentación oficial:
+
+https://developers.cloudflare.com/turnstile/
+
+---
+
+# 4. Instalación del proyecto
+
+Clonar repositorio:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone URL_DEL_REPOSITORIO
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Entrar al proyecto:
 
-## Contributing
+```bash
+cd INF781-Tarea4-Meneses
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Instalar dependencias PHP:
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Instalar dependencias Node:
 
-## Security Vulnerabilities
+```bash
+npm install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Copiar variables de entorno:
 
-## License
+```bash
+cp .env.example .env
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Configurar base de datos PostgreSQL en `.env`
+
+Ejecutar migraciones:
+
+```bash
+php artisan migrate
+```
+
+Iniciar servidor:
+
+```bash
+php artisan serve
+```
+
+Compilar frontend:
+
+```bash
+npm run dev
+```
+
+---
+
+# 5. Uso del sistema
+
+Abrir:
+
+```text
+http://127.0.0.1:8000/register
+```
+
+El formulario de registro está protegido con Cloudflare Turnstile.
+
+---
+
+# 6. Ejecución de pruebas
+
+Ejecutar:
+
+```bash
+php artisan test --filter=CaptchaAlternativeTest
+```
+
+Resultado esperado:
+
+```text
+PASS Tests\Feature\CaptchaAlternativeTest
+```
+
+---
+
+# 7. Decisiones de diseño
+
+Se eligió Cloudflare Turnstile debido a que ofrece una alternativa moderna y gratuita frente a Google reCAPTCHA. Una de sus principales ventajas es el respeto a la privacidad del usuario y la facilidad de integración con Laravel.
+
+La validación del CAPTCHA fue implementada del lado servidor utilizando una regla personalizada llamada `TurnstileRule`. Esta regla envía el token recibido hacia el endpoint oficial de verificación de Cloudflare utilizando el HTTP Client de Laravel.
+
+El proyecto utiliza Laravel Breeze con Blade para simplificar la autenticación y mantener una arquitectura limpia y organizada. Las claves privadas fueron almacenadas exclusivamente en variables de entorno para evitar exponer secretos en el repositorio.
+
+Una de las principales dificultades fue la correcta carga del widget y la configuración del archivo `services.php` junto con `.env`. También fue necesario adaptar las pruebas PHPUnit para trabajar correctamente con PostgreSQL.
+
+La solución final cumple con la verificación server-side, manejo de errores y pruebas automatizadas solicitadas en la práctica.
+
+---
+
+# 8. Capturas de pantalla
+
+Agregar capturas en:
+
+```text
+/docs/screenshots/
+```
+
+Capturas requeridas:
+
+- Formulario funcionando correctamente
+  ![Formulario](docs/dashboard.png)
+
+- CAPTCHA visible
+  ![Formulario](docs/capchat.png)
+
+- Error cuando CAPTCHA falla
+  ![Formulario](docs/error%20capchat.png)
+
+- Tests pasando
+  ![Formulario](docs/testing.png)
+
+---
+
+# 9. Licencia
+
+Proyecto académico para la materia INF781 — Seguridad de Software.
+
+---
+
+# Autor
+
+Eloy Moises Meneses Jancko
